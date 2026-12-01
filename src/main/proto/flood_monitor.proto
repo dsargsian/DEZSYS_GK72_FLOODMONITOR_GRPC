@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package floodmonitor.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_package = "at.tgm.floodmonitor.grpc.v1";
+option java_multiple_files = true;
+option java_outer_classname = "FloodMonitorProto";
+
+// Service contract for the Flood Early-Warning Monitoring System.
+service FloodMonitorService {
+  // Retrieve all monitoring stations with optional presence-aware filters.
+  rpc ListStations(ListStationsRequest) returns (ListStationsResponse);
+
+  // Retrieve a single monitoring station by its unique identifier.
+  rpc GetStation(GetStationRequest) returns (Station);
+
+  // Retrieve the most recent stored measurement for a station.
+  rpc GetLatestMeasurement(GetLatestMeasurementRequest) returns (Measurement);
+
+  // Retrieve historical measurements for a station with optional filters.
+  rpc ListMeasurements(ListMeasurementsRequest) returns (ListMeasurementsResponse);
+
+  // Retrieve active flood alerts (latest non-outdated measurements in WARNING or CRITICAL state).
+  rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse);
+
+  // Subscribe to newly generated live measurements for a station.
+  rpc SubscribeMeasurements(SubscribeMeasurementsRequest) returns (stream Measurement);
+}
+
+// Calculated flood warning level on the wire.
+// WARNING_LEVEL_UNSPECIFIED indicates that no concrete value was supplied.
+// WARNING_LEVEL_UNKNOWN is a domain state: no sufficiently recent, valid measurement is available.
+enum WarningLevel {
+  WARNING_LEVEL_UNSPECIFIED = 0;
+  WARNING_LEVEL_NORMAL = 1;
+  WARNING_LEVEL_WARNING = 2;
+  WARNING_LEVEL_CRITICAL = 3;
+  WARNING_LEVEL_UNKNOWN = 4;
+}
+
+// Technical operational status of a monitoring station.
+enum StationStatus {
+  STATION_STATUS_UNSPECIFIED = 0;
+  STATION_STATUS_ONLINE = 1;
+  STATION_STATUS_MAINTENANCE = 2;
+  STATION_STATUS_OFFLINE = 3;
+}
+
+// Geographic coordinates of a monitoring station.
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+// Monitoring station metadata and threshold configuration.
+message Station {
+  string id = 1;
+  string name = 2;
+  string river = 3;
+  Location location = 4;
+  double normal_water_level = 5;
+  double warning_water_level = 6;
+  double critical_water_level = 7;
+  bool is_active = 8;
+}
+
+// Single environmental measurement recorded by a monitoring station.
+message Measurement {
+  string station_id = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  double water_level = 3;       // cm
+  double flow_rate = 4;         // m^3/s
+  double rainfall = 5;          // mm/h
+  double temperature = 6;       // °C
+  double battery_level = 7;     // % (0..100)
+  StationStatus status = 8;
+  WarningLevel warning_level = 9;
+}
+
+message ListStationsRequest {
+  optional string river = 1;
+  optional bool is_active = 2;
+  optional WarningLevel warning_level = 3;
+}
+
+message ListStationsResponse {
+  repeated Station stations = 1;
+}
+
+message GetStationRequest {
+  string station_id = 1;
+}
+
+message GetLatestMeasurementRequest {
+  string station_id = 1;
+}
+
+message ListMeasurementsRequest {
+  string station_id = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+  optional int32 limit = 4;
+  optional WarningLevel warning_level = 5;
+}
+
+message ListMeasurementsResponse {
+  repeated Measurement measurements = 1;
+}
+
+message ListAlertsRequest {
+  optional string river = 1;
+  optional WarningLevel warning_level = 2;
+}
+
+message ListAlertsResponse {
+  repeated Measurement alerts = 1;
+}
+
+message SubscribeMeasurementsRequest {
+  string station_id = 1;
+  optional WarningLevel warning_level = 2;
+}

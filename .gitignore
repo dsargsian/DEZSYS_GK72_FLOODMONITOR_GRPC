@@ -1,0 +1,20 @@
+# Maven / Java
+target/
+*.jar
+*.war
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+client/generated/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+logs/
