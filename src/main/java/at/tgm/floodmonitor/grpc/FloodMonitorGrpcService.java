@@ -54,6 +54,7 @@ public class FloodMonitorGrpcService extends FloodMonitorServiceGrpc.FloodMonito
 
         responseObserver.onNext(ListStationsResponse.newBuilder()
                 .addAllStations(stations)
+                .setTotalCount(stations.size())
                 .build());
         responseObserver.onCompleted();
     }

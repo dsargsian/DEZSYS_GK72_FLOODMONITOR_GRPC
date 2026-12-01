@@ -87,6 +87,8 @@ message ListStationsRequest {
 
 message ListStationsResponse {
   repeated Station stations = 1;
+  // Backward-compatible additive field (new tag 2, preserves field 1 unchanged).
+  optional int32 total_count = 2;
 }
 
 message GetStationRequest {

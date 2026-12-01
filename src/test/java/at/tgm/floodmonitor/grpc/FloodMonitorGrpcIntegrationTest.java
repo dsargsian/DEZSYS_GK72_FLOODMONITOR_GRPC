@@ -138,6 +138,8 @@ class FloodMonitorGrpcIntegrationTest {
         assertThat(response.getStationsList())
                 .extracting(Station::getId)
                 .containsExactly("ST-001", "ST-002", "ST-003");
+        assertThat(response.hasTotalCount()).isTrue();
+        assertThat(response.getTotalCount()).isEqualTo(3);
     }
 
     @Test
